@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Efe Alço — Yazılım Mühendisi</title>
+  <script>
+    // Sayfa çizilmeden önce temayı uygula (açılışta yanıp sönmeyi önler)
+    (function () {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --border: #e7e5e4;
+      --nav-bg: rgba(250, 250, 249, 0.85);
+      --shadow: rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c0a09;
+      --surface: #1c1917;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --accent: #60a5fa;
+      --accent-dark: #3b82f6;
+      --accent-soft: #172554;
+      --border: #292524;
+      --nav-bg: rgba(12, 10, 9, 0.85);
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Üst menü */
+    nav {
+      position: sticky;
+      top: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+      gap: 12px;
+    }
+    nav .logo { font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    nav ul { display: flex; gap: 20px; list-style: none; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    nav a:hover { color: var(--text); }
+
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .toggles { display: flex; gap: 8px; }
+    .toggle {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .toggle:hover { border-color: var(--accent); }
+    .toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* Karşılama */
+    .hero {
+      padding: 120px 0 100px;
+      text-align: center;
+    }
+    .hero .greeting {
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: clamp(3.25rem, 13vw, 7rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto 36px;
+    }
+
+    /* Daktilo efekti: görünmez tam metin yeri ayırır, yazılan metin üstüne biner (sayfa zıplamaz) */
+    .tagline { display: grid; }
+    .tagline > span { grid-area: 1 / 1; }
+    .tagline .ghost { visibility: hidden; }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: -0.2em;
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 999px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    [data-theme="dark"] .btn { color: #0c0a09; }
+    .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    /* Bölümler */
+    section { padding: 72px 0; }
+    section h2 {
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .about p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    /* Hobi kartları */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px var(--shadow);
+    }
+    .card .icon {
+      font-size: 2rem;
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); }
+
+    /* İletişim */
+    .contact {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 56px 24px;
+      margin: 72px 0;
+    }
+    .contact p { color: var(--muted); margin-bottom: 28px; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 32px 0 48px;
+    }
+
+    /* Telefon */
+    @media (max-width: 600px) {
+      nav ul { display: none; }
+      .hero { padding: 80px 0 64px; }
+      section { padding: 48px 0; }
+      .contact { margin: 48px 0; padding: 40px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      .cursor { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <span class="logo">Efe Alço</span>
+      <div class="nav-right">
+        <ul>
+          <li><a href="#hakkimda" data-i18n="navAbout">Hakkımda</a></li>
+          <li><a href="#hobiler" data-i18n="navHobbies">Hobiler</a></li>
+          <li><a href="#iletisim" data-i18n="navContact">İletişim</a></li>
+        </ul>
+        <div class="toggles">
+          <button class="toggle" id="langToggle" type="button" aria-label="Switch to English">EN</button>
+          <button class="toggle" id="themeToggle" type="button" aria-label="Karanlık moda geç">🌙</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <p class="greeting" data-i18n="greeting">Merhaba, ben</p>
+      <h1>Efe Alço</h1>
+      <p class="tagline">
+        <span class="sr-only" id="taglineFull"></span>
+        <span class="ghost" id="taglineGhost" aria-hidden="true"></span>
+        <span aria-hidden="true"><span id="typed"></span><span class="cursor"></span></span>
+      </p>
+      <a class="btn" href="#iletisim" data-i18n="heroBtn">Benimle iletişime geç</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="hakkimda" class="about">
+      <h2 data-i18n="aboutTitle">Hakkımda</h2>
+      <p data-i18n="about1">Ben Efe, bir yazılım mühendisiyim. Problemleri anlamak, onlara temiz ve sürdürülebilir çözümler üretmek işimin en keyifli kısmı.</p>
+      <p data-i18n="about2">İş dışında da kod yazmaya devam ediyorum; yeni teknolojileri denemek ve küçük projeler geliştirmek benim için bir hobi. Kafamı dağıtmak istediğimde ise elime gitarımı alıyorum.</p>
+    </section>
+
+    <section id="hobiler">
+      <h2 data-i18n="hobbiesTitle">Hobilerim</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="icon" aria-hidden="true">💻</div>
+          <h3 data-i18n="codingTitle">Kodlama</h3>
+          <p data-i18n="codingText">Yan projeler geliştirmek, yeni diller ve araçlar öğrenmek, bir şeyleri sıfırdan inşa etmek.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">🎸</div>
+          <h3 data-i18n="guitarTitle">Gitar</h3>
+          <p data-i18n="guitarText">Sevdiğim şarkıları çalmak, yeni akorlar öğrenmek ve müzikle zihnimi dinlendirmek.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="iletisim" class="contact">
+      <h2 data-i18n="contactTitle">İletişim</h2>
+      <p data-i18n="contactText">Bir projen mi var ya da sadece merhaba mı demek istiyorsun? Yazman yeterli.</p>
+      <!-- E-posta adresini aşağıdaki href içinde güncelle -->
+      <a class="btn" href="mailto:ornek@eposta.com" data-i18n="contactBtn">✉️ E-posta Gönder</a>
+    </section>
+
+  </main>
+
+  <footer>
+    © 2026 Efe Alço
+  </footer>
+
+  <script>
+    /* ---------- Dil (TR / EN) ---------- */
+    const translations = {
+      tr: {
+        title: "Efe Alço — Yazılım Mühendisi",
+        navAbout: "Hakkımda",
+        navHobbies: "Hobiler",
+        navContact: "İletişim",
+        greeting: "Merhaba, ben",
+        tagline: "Yazılım mühendisiyim. Fikirleri çalışan, sade ve kullanışlı ürünlere dönüştürmeyi seviyorum.",
+        heroBtn: "Benimle iletişime geç",
+        aboutTitle: "Hakkımda",
+        about1: "Ben Efe, bir yazılım mühendisiyim. Problemleri anlamak, onlara temiz ve sürdürülebilir çözümler üretmek işimin en keyifli kısmı.",
+        about2: "İş dışında da kod yazmaya devam ediyorum; yeni teknolojileri denemek ve küçük projeler geliştirmek benim için bir hobi. Kafamı dağıtmak istediğimde ise elime gitarımı alıyorum.",
+        hobbiesTitle: "Hobilerim",
+        codingTitle: "Kodlama",
+        codingText: "Yan projeler geliştirmek, yeni diller ve araçlar öğrenmek, bir şeyleri sıfırdan inşa etmek.",
+        guitarTitle: "Gitar",
+        guitarText: "Sevdiğim şarkıları çalmak, yeni akorlar öğrenmek ve müzikle zihnimi dinlendirmek.",
+        contactTitle: "İletişim",
+        contactText: "Bir projen mi var ya da sadece merhaba mı demek istiyorsun? Yazman yeterli.",
+        contactBtn: "✉️ E-posta Gönder",
+        langBtn: "EN",
+        langLabel: "Switch to English",
+        darkLabel: "Karanlık moda geç",
+        lightLabel: "Aydınlık moda geç"
+      },
+      en: {
+        title: "Efe Alço — Software Engineer",
+        navAbout: "About",
+        navHobbies: "Hobbies",
+        navContact: "Contact",
+        greeting: "Hi, I'm",
+        tagline: "I'm a software engineer. I love turning ideas into simple, useful products that work.",
+        heroBtn: "Get in touch",
+        aboutTitle: "About Me",
+        about1: "I'm Efe, a software engineer. Understanding problems and building clean, maintainable solutions for them is my favorite part of the job.",
+        about2: "I keep coding outside of work too; trying new technologies and building small side projects is a hobby for me. When I need to clear my head, I pick up my guitar.",
+        hobbiesTitle: "My Hobbies",
+        codingTitle: "Coding",
+        codingText: "Building side projects, learning new languages and tools, and creating things from scratch.",
+        guitarTitle: "Guitar",
+        guitarText: "Playing songs I love, learning new chords, and relaxing my mind with music.",
+        contactTitle: "Contact",
+        contactText: "Have a project in mind, or just want to say hi? Drop me a line.",
+        contactBtn: "✉️ Send an Email",
+        langBtn: "TR",
+        langLabel: "Türkçeye geç",
+        darkLabel: "Switch to dark mode",
+        lightLabel: "Switch to light mode"
+      }
+    };
+
+    const langToggle = document.getElementById("langToggle");
+    const themeToggle = document.getElementById("themeToggle");
+    let lang = localStorage.getItem("lang") || "tr";
+
+    function applyLang() {
+      const t = translations[lang];
+      document.documentElement.lang = lang;
+      document.title = t.title;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t[el.dataset.i18n];
+      });
+      langToggle.textContent = t.langBtn;
+      langToggle.setAttribute("aria-label", t.langLabel);
+      updateThemeButton();
+      typeTagline(t.tagline);
+    }
+
+    langToggle.addEventListener("click", () => {
+      lang = lang === "tr" ? "en" : "tr";
+      localStorage.setItem("lang", lang);
+      applyLang();
+    });
+
+    /* ---------- Karanlık mod ---------- */
+    function isDark() {
+      return document.documentElement.getAttribute("data-theme") === "dark";
+    }
+
+    function updateThemeButton() {
+      const t = translations[lang];
+      themeToggle.textContent = isDark() ? "☀️" : "🌙";
+      themeToggle.setAttribute("aria-label", isDark() ? t.lightLabel : t.darkLabel);
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const next = isDark() ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      updateThemeButton();
+    });
+
+    /* ---------- Daktilo efekti ---------- */
+    const typedEl = document.getElementById("typed");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let typingTimer = null;
+
+    function typeTagline(text) {
+      document.getElementById("taglineFull").textContent = text;
+      document.getElementById("taglineGhost").textContent = text;
+      clearTimeout(typingTimer); // dil değişirse önceki yazmayı durdur
+
+      if (reduceMotion) {
+        typedEl.textContent = text;
+        return;
+      }
+      let i = 0;
+      (function typeNext() {
+        typedEl.textContent = text.slice(0, i);
+        if (i++ < text.length) {
+          const ch = text[i - 1];
+          const delay = i === 1 ? 500 : /[.,]/.test(ch) ? 280 : 35 + Math.random() * 45;
+          typingTimer = setTimeout(typeNext, delay);
+        }
+      })();
+    }
+
+    applyLang();
+  </script>
+
+</body>
+</html>
